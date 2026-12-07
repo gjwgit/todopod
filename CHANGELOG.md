@@ -23,6 +23,7 @@ Williams](https://togaware.com/Graham.Williams.html).
 
 ## 1.2 Migrate to using Copier for Templates
 
++ Migrate to material_ui with solidui 2.0.2 [1.2.3 20261208 gjw]
 + Fix Android hang at start-up, pinning shared_preferences [1.2.2 20261116 gjw]
 + Busy animation on Save while the task is saving [1.2.1 20261116 gjw]
 + Move to copier [1.2.0 20261031 gjw]

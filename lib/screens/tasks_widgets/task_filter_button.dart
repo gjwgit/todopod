@@ -8,9 +8,8 @@
 
 library;
 
-import 'package:flutter/material.dart';
-
 import 'package:markdown_tooltip/markdown_tooltip.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:todopod/screens/tasks_widgets/task_filter_sheet.dart';
 import 'package:todopod/services/app_provider.dart';

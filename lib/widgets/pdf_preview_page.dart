@@ -8,11 +8,11 @@
 
 library;
 
-import 'package:flutter/material.dart';
-
+import 'package:material_ui/material_ui.dart';
 import 'package:printing/printing.dart';
 
 import 'package:todopod/screens/import_widgets/pdf_export.dart';
+import 'package:todopod/widgets/legacy_material.dart';
 
 /// A full-screen preview of the actual PDF. Sharing is replaced with an
 /// explicit Save action that prompts for a filename and location; printing
@@ -44,24 +44,26 @@ class PdfPreviewPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: Text(title)),
-    body: PdfPreview(
-      build: buildPdf,
-      pdfFileName: fileName,
-      canChangePageFormat: false,
-      canChangeOrientation: false,
-      canDebug: false,
-      allowSharing: false,
-      actions: [
-        PdfPreviewAction(
-          icon: const Icon(Icons.save_alt),
-          onPressed: (ctx, build, pageFormat) async {
-            final bytes = await build(pageFormat);
-            final msg = await savePdfAs(bytes, fileName);
-            if (msg == null || !ctx.mounted) return;
-            onSaveMessage(ctx, msg);
-          },
-        ),
-      ],
+    body: legacyMaterial(
+      PdfPreview(
+        build: buildPdf,
+        pdfFileName: fileName,
+        canChangePageFormat: false,
+        canChangeOrientation: false,
+        canDebug: false,
+        allowSharing: false,
+        actions: [
+          PdfPreviewAction(
+            icon: const Icon(Icons.save_alt),
+            onPressed: (ctx, build, pageFormat) async {
+              final bytes = await build(pageFormat);
+              final msg = await savePdfAs(bytes, fileName);
+              if (msg == null || !ctx.mounted) return;
+              onSaveMessage(ctx, msg);
+            },
+          ),
+        ],
+      ),
     ),
   );
 }

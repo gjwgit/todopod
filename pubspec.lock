@@ -169,6 +169,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.0.0"
+  cupertino_ui:
+    dependency: transitive
+    description:
+      name: cupertino_ui
+      sha256: "97e193a476a8aae209594f9378dfffe4912ab9a4fe9616a8caacdcb788a8133f"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.1.8"
   dart_jsonwebtoken:
     dependency: transitive
     description:
@@ -197,10 +205,10 @@ packages:
     dependency: "direct main"
     description:
       name: emacs_text_field
-      sha256: a90a49aad70e77ab00a47cdfe48b33fb637ce7bbd960b0f43632e1778997772c
+      sha256: be27f39388fefb06b11ac62b9ca209a7dca49d30e18f476458b6f8a98b5daf7b
       url: "https://pub.dev"
     source: hosted
-    version: "1.0.0"
+    version: "2.0.0"
   encrypter_plus:
     dependency: transitive
     description:
@@ -319,10 +327,10 @@ packages:
     dependency: transitive
     description:
       name: flutter_form_builder
-      sha256: "1233251b4bc1d5deb245745d2a89dcebf4cdd382e1ec3f21f1c6703b700e574f"
+      sha256: "2a345c33b6264065c68e7de10e3c1b8aae9831ebd0678c8ae34978e4ceb5cfd7"
       url: "https://pub.dev"
     source: hosted
-    version: "10.3.0+2"
+    version: "11.0.0"
   flutter_launcher_icons:
     dependency: "direct dev"
     description:
@@ -556,6 +564,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "6.1.0"
+  listen:
+    dependency: transitive
+    description:
+      name: listen
+      sha256: "47501a08016a43fcad79252439d723f50f14f88fa7bfd8a177e0a417e5c9e1f2"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.1"
   loading_indicator:
     dependency: transitive
     description:
@@ -584,10 +600,10 @@ packages:
     dependency: "direct main"
     description:
       name: markdown_tooltip
-      sha256: a2a47673d24c921be25fc04341bf3a865a1b6c5c6356dff0bee3f1fa122757ca
+      sha256: afa153370f2250f1a4ebb8f3b08541f5222f4cda85a6e6fbb99f0fcc8d5ace72
       url: "https://pub.dev"
     source: hosted
-    version: "0.0.10"
+    version: "1.0.0"
   matcher:
     dependency: transitive
     description:
@@ -604,6 +620,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.13.0"
+  material_ui:
+    dependency: "direct main"
+    description:
+      name: material_ui
+      sha256: "222670e8b0340f8dd873b21e7a5fcc7fd1872402faa3b21848cd6d96366a3c88"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.12.0"
   meta:
     dependency: transitive
     description:
@@ -1085,18 +1109,18 @@ packages:
     dependency: "direct main"
     description:
       name: solidpod
-      sha256: dbd7644a8542d8ae91ee200de99690fd8612e19377a261e6f77724b3f271e3a1
+      sha256: e606ccb7d748cd3f081baa1bc6440c3ea7b442e0034dbcd9fb15a35d0fba7e19
       url: "https://pub.dev"
     source: hosted
-    version: "1.1.2"
+    version: "2.0.0"
   solidui:
     dependency: "direct main"
     description:
       name: solidui
-      sha256: ddf2e2d8483895a1a7d785dc4de1db091bed6bca28323812e0d064c67bdc9720
+      sha256: "8d31653c29b482e0d8ef1511487e3ba30b4ae1d249f6a315f5943cfead77153a"
       url: "https://pub.dev"
     source: hosted
-    version: "1.5.15"
+    version: "2.0.2"
   source_span:
     dependency: transitive
     description:
@@ -1157,10 +1181,10 @@ packages:
     dependency: transitive
     description:
       name: test_api
-      sha256: "2a122cbe059f8b610d3a5415f42e255b6c17b1f21eee1d960f31080237fb4f11"
+      sha256: "0a10344e901e5b2e63819567951cb6a06673ed6b84f40462188ff5a0c41f371f"
       url: "https://pub.dev"
     source: hosted
-    version: "0.7.12"
+    version: "0.7.14"
   typed_data:
     dependency: transitive
     description:
@@ -1261,10 +1285,10 @@ packages:
     dependency: transitive
     description:
       name: version_widget
-      sha256: "2e87ce5f42e50764b00d4417e4f4a68e02f6e3ccaf4d2e93b7cbb511c98f9676"
+      sha256: b81b401a41ce5a44d27ddf8f6cd9d10b0fe07b388d6cee9e5d705edd37cf660d
       url: "https://pub.dev"
     source: hosted
-    version: "1.1.0"
+    version: "2.0.0"
   vm_service:
     dependency: transitive
     description:

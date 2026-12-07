@@ -8,9 +8,8 @@
 
 library;
 
-import 'package:flutter/material.dart';
-
 import 'package:gap/gap.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:table_calendar/table_calendar.dart';
 
@@ -19,6 +18,7 @@ import 'package:todopod/screens/planner_widgets/planner_tile.dart';
 import 'package:todopod/screens/planner_widgets/section_header.dart';
 import 'package:todopod/services/app_provider.dart';
 import 'package:todopod/services/task_actions.dart';
+import 'package:todopod/widgets/legacy_material.dart';
 
 class PlannerScreen extends StatefulWidget {
   const PlannerScreen({super.key});
@@ -85,40 +85,42 @@ class _PlannerScreenState extends State<PlannerScreen> {
           ),
         ),
         // ── Calendar ───────────────────────────────────────────────────
-        TableCalendar<Task>(
-          firstDay: DateTime(2020),
-          lastDay: DateTime(2030),
-          focusedDay: _focusedDay,
-          selectedDayPredicate: (d) => isSameDay(d, _selectedDay),
-          eventLoader: (d) => _tasksForDay(eventMap, d),
-          calendarFormat: CalendarFormat.month,
-          availableCalendarFormats: const {CalendarFormat.month: 'Month'},
-          headerStyle: const HeaderStyle(
-            formatButtonVisible: false,
-            titleCentered: true,
+        legacyMaterial(
+          TableCalendar<Task>(
+            firstDay: DateTime(2020),
+            lastDay: DateTime(2030),
+            focusedDay: _focusedDay,
+            selectedDayPredicate: (d) => isSameDay(d, _selectedDay),
+            eventLoader: (d) => _tasksForDay(eventMap, d),
+            calendarFormat: CalendarFormat.month,
+            availableCalendarFormats: const {CalendarFormat.month: 'Month'},
+            headerStyle: const HeaderStyle(
+              formatButtonVisible: false,
+              titleCentered: true,
+            ),
+            calendarStyle: CalendarStyle(
+              todayDecoration: BoxDecoration(
+                color: cs.primary.withValues(alpha: 0.3),
+                shape: BoxShape.circle,
+              ),
+              selectedDecoration: BoxDecoration(
+                color: cs.primary,
+                shape: BoxShape.circle,
+              ),
+              markerDecoration: BoxDecoration(
+                color: cs.secondary,
+                shape: BoxShape.circle,
+              ),
+              markersMaxCount: 3,
+            ),
+            onDaySelected: (selected, focused) {
+              setState(() {
+                _selectedDay = selected;
+                _focusedDay = focused;
+              });
+            },
+            onPageChanged: (focused) => setState(() => _focusedDay = focused),
           ),
-          calendarStyle: CalendarStyle(
-            todayDecoration: BoxDecoration(
-              color: cs.primary.withValues(alpha: 0.3),
-              shape: BoxShape.circle,
-            ),
-            selectedDecoration: BoxDecoration(
-              color: cs.primary,
-              shape: BoxShape.circle,
-            ),
-            markerDecoration: BoxDecoration(
-              color: cs.secondary,
-              shape: BoxShape.circle,
-            ),
-            markersMaxCount: 3,
-          ),
-          onDaySelected: (selected, focused) {
-            setState(() {
-              _selectedDay = selected;
-              _focusedDay = focused;
-            });
-          },
-          onPageChanged: (focused) => setState(() => _focusedDay = focused),
         ),
         const Divider(height: 1),
 

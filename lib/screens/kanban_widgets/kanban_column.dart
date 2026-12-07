@@ -8,7 +8,7 @@
 
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:todopod/models/task.dart';
 import 'package:todopod/screens/kanban_widgets/kanban_card.dart';

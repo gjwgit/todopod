@@ -8,14 +8,14 @@
 
 library;
 
-import 'package:flutter/material.dart';
-
 import 'package:emacs_text_field/emacs_text_field.dart'
     show EmacsTextField, writePrimarySelection;
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:gap/gap.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:todopod/utils/markdown_checkbox.dart';
+import 'package:todopod/widgets/legacy_material.dart';
 import 'package:todopod/widgets/tag_autocomplete.dart';
 
 /// The Notes section of the task editor: a section header with an
@@ -34,8 +34,16 @@ class TaskNotesField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final styleSheet = MarkdownStyleSheet.fromTheme(Theme.of(context));
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+
+    // 20261208 gjw The checkbox matches the one MarkdownBody draws by
+    // default, from MarkdownStyleSheet.fromTheme, which takes only
+    // package:flutter/material's ThemeData and so cannot be called here.
+
+    final checkboxStyle = theme.textTheme.bodyMedium!.copyWith(
+      color: theme.primaryColor,
+    );
 
     // 20260925 gjw checkboxBuilder is passed only the checked state, so the
     // tapped box is identified by its position in the build order, which the
@@ -104,32 +112,33 @@ class TaskNotesField extends StatelessWidget {
                       final text = value?.plainText ?? '';
                       if (text.isNotEmpty) writePrimarySelection(text);
                     },
-                    child: MarkdownBody(
-                      data: notes.text,
-                      shrinkWrap: true,
-                      styleSheet: styleSheet,
-                      checkboxBuilder: (checked) {
-                        if (next >= total) next = 0;
-                        final index = next++;
+                    child: legacyMaterial(
+                      MarkdownBody(
+                        data: notes.text,
+                        shrinkWrap: true,
+                        checkboxBuilder: (checked) {
+                          if (next >= total) next = 0;
+                          final index = next++;
 
-                        return GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTap: () => notes.text = toggleMarkdownCheckbox(
-                            notes.text,
-                            index,
-                          ),
-                          child: Padding(
-                            padding: styleSheet.listBulletPadding!,
-                            child: Icon(
-                              checked
-                                  ? Icons.check_box
-                                  : Icons.check_box_outline_blank,
-                              size: styleSheet.checkbox!.fontSize,
-                              color: styleSheet.checkbox!.color,
+                          return GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () => notes.text = toggleMarkdownCheckbox(
+                              notes.text,
+                              index,
                             ),
-                          ),
-                        );
-                      },
+                            child: Padding(
+                              padding: const EdgeInsets.only(right: 4),
+                              child: Icon(
+                                checked
+                                    ? Icons.check_box
+                                    : Icons.check_box_outline_blank,
+                                size: checkboxStyle.fontSize,
+                                color: checkboxStyle.color,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
                     ),
                   ),
           )

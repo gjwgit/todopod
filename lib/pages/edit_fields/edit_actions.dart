@@ -8,7 +8,7 @@
 
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class EditActions extends StatelessWidget {
   /// Label for the save button, e.g. "Add Task" or "Save".

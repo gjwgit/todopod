@@ -10,14 +10,14 @@
 
 library;
 
-import 'package:flutter/material.dart';
-
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:gap/gap.dart';
 import 'package:markdown_tooltip/markdown_tooltip.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:todopod/models/task.dart';
 import 'package:todopod/screens/done_widgets/small_chip.dart';
+import 'package:todopod/widgets/legacy_material.dart';
 
 // ── Done task detail viewer (read-only) ──────────────────────────────────────
 
@@ -92,7 +92,9 @@ void showDoneTaskDetail(BuildContext context, Task task) {
                         ),
                       ),
                       const Gap(4),
-                      MarkdownBody(data: task.notes!, shrinkWrap: true),
+                      legacyMaterial(
+                        MarkdownBody(data: task.notes!, shrinkWrap: true),
+                      ),
                     ],
                   ],
                 ),

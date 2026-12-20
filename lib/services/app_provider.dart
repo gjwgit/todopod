@@ -20,6 +20,7 @@ import 'package:todopod/constants/app.dart';
 import 'package:todopod/models/sort_order.dart';
 import 'package:todopod/models/task.dart';
 import 'package:todopod/models/task_parser.dart';
+import 'package:todopod/services/local_store.dart';
 import 'package:todopod/services/pod_service.dart';
 import 'package:todopod/utils/duration_minutes.dart';
 import 'package:todopod/utils/overdue.dart';
@@ -49,6 +50,12 @@ class AppProvider extends ChangeNotifier {
   // app unlocks the Pod (security key) and then pulls data. Reusable pattern.
   StartupPhase _startupPhase = StartupPhase.idle;
 
+  // 20261220 gjw Where the tasks live: on this device until a Pod login,
+  // then on the Pod. Set by AppScaffold once the login and security key are
+  // settled, so nothing is read from or written to a Pod we cannot decrypt.
+
+  bool _onPod = false;
+
   // ── Getters ───────────────────────────────────────────────────────────────
 
   bool get loading => _loading;
@@ -72,6 +79,14 @@ class AppProvider extends ChangeNotifier {
   }
 
   bool get isKeySaved => _isKeySaved;
+
+  /// True when tasks are read from and written to the Pod, false while they
+  /// are kept on this device ([LocalStore]).
+
+  bool get onPod => _onPod;
+
+  void setOnPod(bool onPod) => _onPod = onPod;
+
   String? get error => _error;
   SortOrder get sortOrder => _sortOrder;
 
@@ -420,7 +435,7 @@ class AppProvider extends ChangeNotifier {
   Future<bool> refreshFromPod() async {
     if (_testMode) return false;
     final before = _tasksSignature();
-    await loadFromPod();
+    await load();
     return _tasksSignature() != before;
   }
 
@@ -430,14 +445,23 @@ class AppProvider extends ChangeNotifier {
     ..._done,
   ].map((t) => '${t.id}:${t.completed}:${t.description}').join(',');
 
-  Future<void> loadFromPod() async {
+  /// Load the tasks from wherever they live ([onPod]).
+  ///
+  /// On the Pod, tasks kept on this device before the login are merged in
+  /// and saved, then cleared from the device: see [_mergeLocal].
+
+  Future<void> load() async {
     _loading = true;
     _error = null;
     notifyListeners();
 
     try {
-      final todo = await PodService.loadTasks(todoFileName);
-      final done = await PodService.loadTasks(doneFileName);
+      final (todo, done) = _onPod
+          ? (
+              await PodService.loadTasks(todoFileName),
+              await PodService.loadTasks(doneFileName),
+            )
+          : await LocalStore.load();
 
       // Partition by completion status so that a completed task in todo.ttl,
       // or an active task in done.ttl, ends up in the correct list. Bad data
@@ -446,9 +470,17 @@ class AppProvider extends ChangeNotifier {
       final all = [...?todo, ...?done];
       _tasks = all.where((t) => !t.completed).toList();
       _done = all.where((t) => t.completed).toList();
+
+      // 20261220 gjw Only a Pod that answered for BOTH files takes the device
+      // tasks. A failed read leaves them on the device for the next load,
+      // rather than saving them over Pod data that could not be seen.
+
+      if (_onPod && todo != null && done != null) await _mergeLocal();
     } catch (e) {
-      _error = 'Could not load tasks from Pod.';
-      debugPrint('[AppProvider] loadFromPod error: $e');
+      _error = _onPod
+          ? 'Could not load tasks from Pod.'
+          : 'Could not load tasks from this device.';
+      debugPrint('[AppProvider] load error: $e');
     } finally {
       // Always clear loading so the UI can't hang on the busy indicator.
       _loading = false;
@@ -456,12 +488,36 @@ class AppProvider extends ChangeNotifier {
     }
   }
 
+  /// Add the tasks kept on this device to those just loaded from the Pod,
+  /// skipping any the Pod already has (by id), save, and clear the device.
+  ///
+  /// The device copy is cleared only after both Pod writes succeed.
+
+  Future<void> _mergeLocal() async {
+    final (todo, done) = await LocalStore.load();
+    final ids = {
+      for (final t in [..._tasks, ..._done]) t.id,
+    };
+    final fresh = [...todo, ...done].where((t) => ids.add(t.id)).toList();
+
+    if (fresh.isNotEmpty) {
+      _tasks = [..._tasks, ...fresh.where((t) => !t.completed)];
+      _done = [..._done, ...fresh.where((t) => t.completed)];
+      if (await saveAllToPod() != null) return;
+    }
+    await LocalStore.clear();
+  }
+
   /// When true, all pod save operations are silently skipped.
   /// Set via [loadFromContent] to keep test output clean.
   bool _testMode = false;
 
+  // 20261220 gjw The save methods keep their names, but write to this device
+  // rather than the Pod until [onPod] is set.
+
   Future<String?> saveTodoToPod() async {
     if (_testMode) return null;
+    if (!_onPod) return _saveLocal();
     final err = await PodService.saveTasks(todoFileName, _tasks);
     if (err != null) {
       _error = err;
@@ -472,6 +528,7 @@ class AppProvider extends ChangeNotifier {
 
   Future<String?> saveDoneToPod() async {
     if (_testMode) return null;
+    if (!_onPod) return _saveLocal();
     final err = await PodService.saveTasks(doneFileName, _done);
     if (err != null) {
       _error = err;
@@ -486,8 +543,18 @@ class AppProvider extends ChangeNotifier {
   /// that an unawaited caller can hand the failure to `SolidWriteFailures`.
 
   Future<String?> saveAllToPod() async {
+    if (!_testMode && !_onPod) return _saveLocal();
     final todoErr = await saveTodoToPod();
     final doneErr = await saveDoneToPod();
     return todoErr ?? doneErr;
+  }
+
+  /// Both lists to the device. LocalStore logs rather than throws, so there
+  /// is never an error to report.
+
+  Future<String?> _saveLocal() async {
+    await LocalStore.save(_tasks, _done);
+
+    return null;
   }
 }

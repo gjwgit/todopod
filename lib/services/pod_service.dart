@@ -68,7 +68,12 @@ class PodService {
 
   /// Load tasks from [fileName] on the pod.
   ///
-  /// Returns null on failure (e.g. file not yet created).
+  /// Returns an empty list when the file is not yet created, and null on any
+  /// other failure.
+  ///
+  /// 20261220 gjw The two are told apart so that tasks kept on the device are
+  /// merged into a Pod that merely has no tasks yet, but never written over a
+  /// Pod that could not be read.
 
   static Future<List<Task>?> loadTasks(String fileName) async {
     try {
@@ -78,6 +83,8 @@ class PodService {
       if (json == null || json.isEmpty) return [];
       final list = jsonDecode(json) as List;
       return list.map((j) => Task.fromJson(j as Map<String, dynamic>)).toList();
+    } on ResourceNotExistException {
+      return [];
     } catch (e) {
       debugPrint('[PodService] loadTasks error ($fileName): $e');
       return null;

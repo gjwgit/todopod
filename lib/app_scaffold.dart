@@ -58,17 +58,29 @@ class _AppScaffoldState extends State<AppScaffold> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _initKeys());
   }
 
+  // 20261220 gjw Runs again each time the app is pushed over the login page,
+  // so a login (or logout) from within the app lands here too. Logged out,
+  // or with the security key declined, the tasks live on this device; with a
+  // key in hand they live on the Pod, and load() merges the device tasks in.
+
   Future<void> _initKeys() async {
     final provider = context.read<AppProvider>();
     provider.setStartupPhase(StartupPhase.unlocking);
     try {
-      final webId = await getWebId();
-      if (webId == null || webId.isEmpty) return;
+      var onPod = false;
+      try {
+        onPod = await isUserLoggedIn();
+      } on Object catch (e) {
+        debugPrint('[AppScaffold] login state unknown, using device: $e');
+      }
+      if (onPod) {
+        if (!mounted) return;
+        onPod = await getKeyFromUserIfRequired(context, widget);
+      }
       if (!mounted) return;
-      await getKeyFromUserIfRequired(context, widget);
-      if (!mounted) return;
+      provider.setOnPod(onPod);
       provider.setStartupPhase(StartupPhase.loading);
-      await provider.loadFromPod();
+      await provider.load();
     } on Exception catch (e) {
       debugPrint('[AppScaffold] key/load error: $e');
     } finally {
@@ -213,8 +225,16 @@ class _AppScaffoldState extends State<AppScaffold> {
               final provider = context.read<AppProvider>();
               final wasKeySaved = provider.isKeySaved;
               provider.setKeySaved(hasKey);
+
+              // 20261220 gjw A key entered later, after it was declined at
+              // startup, moves the tasks from the device to the Pod. A key
+              // can outlive a logout, so the login is checked as well.
+
               if (hasKey && !wasKeySaved) {
-                provider.loadFromPod();
+                isUserLoggedIn().then((loggedIn) {
+                  if (loggedIn) provider.setOnPod(true);
+                  provider.load();
+                });
               }
             },
           ),

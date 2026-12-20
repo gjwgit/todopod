@@ -1,7 +1,7 @@
 name: todopod
 description: "Todo Pod - Task Management with Secure and Private Storage"
 publish_to: 'none'
-version: 1.2.4+18
+version: 2.0.0+19
 
 environment:
   sdk: ^3.11.3

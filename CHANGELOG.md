@@ -21,6 +21,10 @@ then please show some ❤️ and tap on the star at
 This app is authored by [Graham
 Williams](https://togaware.com/Graham.Williams.html).
 
+## 2.0 Use Without a Pod
+
++ Use without a Pod, tasks move to the Pod on first login [2.0.0 20261220 gjw]
+
 ## 1.2 Migrate to using Copier for Templates
 
 + Migrate to Flutter 3.50.3 - full size windows [1.2.4 20261216 gjw]

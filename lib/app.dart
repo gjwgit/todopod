@@ -62,7 +62,13 @@ class App extends StatelessWidget {
         snackBarTheme: solidSnackBarTheme,
       ),
 
+      // 20261220 gjw Login is NOT required to start, as for radiopod and
+      // photopod. Tasks are kept on this device until the user logs in to a
+      // Pod, from the status bar; they are then merged into the Pod. After
+      // that a saved session is restored at start-up (autoLogin), so the Pod
+      // is used by default.
       home: SolidLogin(
+        skipLogin: true,
         appDirectory: appDirectory,
         title: appTitle.replaceAll(' - ', '\n'),
         image: const AssetImage('assets/images/app_image.jpg'),

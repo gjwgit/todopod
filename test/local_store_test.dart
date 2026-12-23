@@ -73,4 +73,18 @@ void main() {
       expect(reloaded.doneTasks.single.id, 'a');
     });
   });
+
+  // 20261224 gjw A Pod that has not been read is never written: the list in
+  // memory may be empty, and saving it would replace the Pod's tasks.
+
+  group('AppProvider on an unread Pod', () {
+    test('refuses to save, leaving the Pod alone', () async {
+      final provider = AppProvider()
+        ..addTask(_task('a'))
+        ..setOnPod(true);
+      final err = await provider.saveAllToPod();
+      expect(err, contains('not been read from your Pod'));
+      expect(provider.error, err);
+    });
+  });
 }

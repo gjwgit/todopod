@@ -56,6 +56,14 @@ class AppProvider extends ChangeNotifier {
 
   bool _onPod = false;
 
+  // 20261224 gjw Whether the tasks in memory were read from the Pod. Until
+  // they are, nothing is written to the Pod: after a failed read the list in
+  // memory may be empty or part of it, and saving it would replace the
+  // tasks on the Pod. Cleared whenever [setOnPod] settles where the tasks
+  // live, which may be a different Pod, and set by a [load] that read it.
+
+  bool _podRead = false;
+
   // ── Getters ───────────────────────────────────────────────────────────────
 
   bool get loading => _loading;
@@ -85,7 +93,10 @@ class AppProvider extends ChangeNotifier {
 
   bool get onPod => _onPod;
 
-  void setOnPod(bool onPod) => _onPod = onPod;
+  void setOnPod(bool onPod) {
+    _onPod = onPod;
+    _podRead = false;
+  }
 
   String? get error => _error;
   SortOrder get sortOrder => _sortOrder;
@@ -475,7 +486,12 @@ class AppProvider extends ChangeNotifier {
       // tasks. A failed read leaves them on the device for the next load,
       // rather than saving them over Pod data that could not be seen.
 
-      if (_onPod && todo != null && done != null) await _mergeLocal();
+      // 20261224 gjw Both files must have answered for the lists to be the
+      // Pod's. With one missing the lists hold only half, so saving is
+      // refused until a load reads both.
+
+      if (_onPod) _podRead = todo != null && done != null;
+      if (_onPod && _podRead) await _mergeLocal();
     } catch (e) {
       _error = _onPod
           ? 'Could not load tasks from Pod.'
@@ -518,6 +534,14 @@ class AppProvider extends ChangeNotifier {
   Future<String?> saveTodoToPod() async {
     if (_testMode) return null;
     if (!_onPod) return _saveLocal();
+    if (!_podRead) {
+      const err =
+          'The tasks have not been read from your Pod yet. '
+          'Refresh from the Pod, then try again.';
+      _error = err;
+      notifyListeners();
+      return err;
+    }
     final err = await PodService.saveTasks(todoFileName, _tasks);
     if (err != null) {
       _error = err;
@@ -529,6 +553,14 @@ class AppProvider extends ChangeNotifier {
   Future<String?> saveDoneToPod() async {
     if (_testMode) return null;
     if (!_onPod) return _saveLocal();
+    if (!_podRead) {
+      const err =
+          'The tasks have not been read from your Pod yet. '
+          'Refresh from the Pod, then try again.';
+      _error = err;
+      notifyListeners();
+      return err;
+    }
     final err = await PodService.saveTasks(doneFileName, _done);
     if (err != null) {
       _error = err;

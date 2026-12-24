@@ -38,13 +38,7 @@ import 'package:todopod/constants/app.dart';
 // data vault on their chosen Solid server.
 
 class App extends StatelessWidget {
-  const App({super.key, this.skipLogin = true});
-
-  /// Whether to go straight into the app at start-up, rather than show the
-  /// login page. A saved session that can be restored goes straight in
-  /// either way. See PodLoginRecord.
-
-  final bool skipLogin;
+  const App({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -74,11 +68,11 @@ class App extends StatelessWidget {
       // that a saved session is restored at start-up (autoLogin), so the Pod
       // is used by default.
       //
-      // 20261223 gjw Once a Pod has been used, a session that cannot be
-      // restored stops at the login page instead, whose close button still
-      // goes into the app with the tasks on this device.
+      // 20261224 gjw solidui 2.3 now keeps the Pod login record and decides
+      // the startup, with skipLogin unset. Once a Pod has been used, a
+      // session that cannot be restored stops at the login page, whose close
+      // button still goes into the app with the tasks on this device.
       home: SolidLogin(
-        skipLogin: skipLogin,
         appDirectory: appDirectory,
         title: appTitle.replaceAll(' - ', '\n'),
         image: const AssetImage('assets/images/app_image.jpg'),

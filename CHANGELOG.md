@@ -23,6 +23,7 @@ Williams](https://togaware.com/Graham.Williams.html).
 
 ## 2.0 Use Without a Pod
 
++ Pod login record now kept by solidui 2.3 [2.0.4 20261224 gjw]
 + Say Unlocking your Pod at start up only with a Pod login [2.0.3 20261224 gjw]
 + Never save over Pod data that could not be read [2.0.2 20261224 gjw]
 + Start into app if no Pod, else Login page if timed out [2.0.1 20261223 gjw]

@@ -41,7 +41,6 @@ import 'package:window_manager/window_manager.dart';
 import 'package:todopod/app.dart';
 import 'package:todopod/constants/app.dart';
 import 'package:todopod/services/app_provider.dart';
-import 'package:todopod/services/pod_login_record.dart';
 
 // 20260920 gjw Send package:logging records to debugPrint so the internals
 // of oidc and solid_auth can be seen while a login failure is diagnosed.
@@ -136,15 +135,10 @@ void main() async {
   // the root of the widget tree. AppProvider is provided here so the entire
   // tree (App -> AppScaffold -> screens -> Home) can read and watch it.
 
-  // 20261223 gjw Skip the login page only on a device that has never been
-  // logged in to a Pod from TodoPod. See PodLoginRecord.
-
-  final skipLogin = !await PodLoginRecord.seen();
+  // 20261224 gjw solidui 2.3 now keeps the Pod login record and decides
+  // the startup, with skipLogin unset. See App.
 
   runApp(
-    ChangeNotifierProvider(
-      create: (_) => AppProvider(),
-      child: App(skipLogin: skipLogin),
-    ),
+    ChangeNotifierProvider(create: (_) => AppProvider(), child: const App()),
   );
 }
